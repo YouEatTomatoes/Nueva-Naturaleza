@@ -1,6 +1,6 @@
 //declaring variables
 const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", {alpha: false});
 ctx.imageSmoothingEnabled = false;
 var mobile = false;
 var phase = -1;
@@ -119,19 +119,47 @@ document.fonts.load("15px 'Playwrite NZ'").then(() => {
 
 const data = {
     "0,0": {
-        "imgbase": [asset.testenv,],
-        "imgs": [[128, 64, 0, asset.character, 1]],
-        "imgtop": [asset.testenvfore],
-        "walls": [[64, 64],],
-        "discover": []
+        "imgbase": [asset.screen2back,],
+        "imgs": [],
+        "imgtop": [asset.screen2fore],
+        "walls": [[89,67],[89,68],[89,69],[89,70],[89,71],[90,69],[91,69],[92,69],[93,68],[93,69],[93,70],[93,71],[93,67],[89,66],[93,66],[93,72],[89,72],[94,72],[94,71],[95,70],[95,69],[96,71],[96,72],[97,72],[97,71],[97,69],[97,70],[97,67],[97,68],[97,66],[98,69],[99,69],[101,69],[100,69],[101,70],[101,71],[101,72],[101,68],[101,67],[101,66]],
+        "action": []
     },
     "1,0": {
         "imgbase": [asset.screen2back],
-        "imgs": [[128, 64, 5, asset.tree, 1]],
+        "imgs": [[128, 64, 3, asset.tree, 1]],
         "imgtop": [asset.screen2fore],
-        "walls": [[34,127],[34,124],[33,123],[33,121],[33,118],[24,118],[24,124],[23,126],[23,128],[23,130],[29,130],[34,130],[152,134],[155,134],[158,133],[160,132],[160,129],[155,129],[150,129],[149,130],[149,133],[29,118],[24,121]],
-        "discover": []
-    }
+        "walls": [[34,127],[34,124],[33,123],[33,121],[33,118],[24,118],[24,124],[23,126],[23,128],[23,130],[29,130],[34,130],[152,134],[155,134],[158,133],[160,132],[160,129],[155,129],[150,129],[149,130],[29,118],[24,121],[149,132],[150,133]],
+        "action": []
+    },
+    "-1,0": {
+        "imgbase": [asset.screen2back,],
+        "imgs": [],
+        "imgtop": [asset.screen2fore],
+        "walls": [],
+        "action": []
+    },
+    "0,1": {
+        "imgbase": [asset.screen2back,],
+        "imgs": [],
+        "imgtop": [asset.screen2fore],
+        "walls": [],
+        "action": []
+    },
+    "0,-1": {
+        "imgbase": [asset.screen2back,],
+        "imgs": [],
+        "imgtop": [asset.screen2fore],
+        "walls": [],
+        "action": []
+    },
+    "1,1": {
+        "imgbase": [asset.screen2back,],
+        "imgs": [],
+        "imgtop": [asset.screen2fore],
+        "walls": [],
+        "action": []
+    },
 }
 
 function drawText(text, font, x, y) {
@@ -254,7 +282,9 @@ canvas.addEventListener("mousedown", function(event) {
     if (keyState.Adminwalls) {
         let rect = canvas.getBoundingClientRect()
         mousepos = [Math.floor((event.clientX - rect.left) * (canvas.width / rect.width)), Math.floor((event.clientY - rect.top) * (canvas.height / rect.height))]
-        if (event.button === 2) {
+        if (event.button === 1) {
+            console.log(mousepos)
+        } else if (event.button === 2) {
             if (data[player.grid]["walls"].some(pair => pair[0] === mousepos[0] && pair[1] === mousepos[1])) {
                 data[player.grid]["walls"].splice(data[player.grid]["walls"].findIndex(pair => pair[0] === mousepos[0] && pair[1] === mousepos[1]), 1)
             }
@@ -390,29 +420,9 @@ function downRelease() {
 
 
 
-function renderenv(grid) {
-    if (!alreadyrendered.includes(grid)) {
-        alreadyrendered.push(grid)
-        ctx.drawImage(data[grid]["imgbase"][Math.floor(progress / frameGap) % data[grid]["imgbase"].length], (grid.split(",")[0] * 256) - player.xshift, (grid.split(",")[1] * 256) - player.yshift)
-        tobedrawn = []
-        for (let i = 0; i < data[grid]["imgs"].length; i++) {
-            if (data[grid]["imgs"][i][3].naturalHeight + data[grid]["imgs"][i][1] - data[grid]["imgs"][i][2] <= player.ly + 8) {
-                ctx.drawImage(data[grid]["imgs"][i][3], data[grid]["imgs"][i][0] + (grid.split(",")[0] * 256) - player.xshift, data[grid]["imgs"][i][1] + (grid.split(",")[1] * 256) - player.yshift)
-            } else {
-                tobedrawn.push([data[grid]["imgs"][i][3], data[grid]["imgs"][i][0] + (grid.split(",")[0] * 256) - player.xshift, data[grid]["imgs"][i][1] + (grid.split(",")[1] * 256) - player.yshift])
-            }
-        }
-        ctx.drawImage(asset.character, player.x - 8 - player.xshift, player.y - 8 - player.yshift)
-        for (let i = 0; i < tobedrawn.length; i++) {
-            ctx.drawImage(tobedrawn[i][0], tobedrawn[i][1], tobedrawn[i][2])
-        }
-        ctx.drawImage(data[grid]["imgtop"][Math.floor(progress / frameGap) % data[grid]["imgtop"].length], (grid.split(",")[0] * 256) - player.xshift, (grid.split(",")[1] * 256) - player.yshift)
-    }
-}
 //main function!!!
 function draw() {
     requestAnimationFrame(draw);
-    //animProgress = Math.floor((Date.now()) / (1000 / 60));
     progress = Math.floor((Date.now()) / (1000 / 60)) - progressBench;
     //draw mobile gamepad
     if (mobile && phase >= 0) {
@@ -439,6 +449,9 @@ function draw() {
             ctx.drawImage(asset.mobileO, 0, 256);
         }
     }
+
+
+
     //skeleton frames and loading
     if (phase === -1) {
         console.log("help im still loading :O");
@@ -450,13 +463,15 @@ function draw() {
         ctx.fillStyle = '#000000'
         ctx.fillRect(0, 256, 256, 384)
         if (loadTracker === 0) {
-            phase = 1;
+            phase = 0;
             console.log("yay we loaded!");
             resetProgress();
         }
 
+
+        
     //start screen
-    } else if (Math.round(phase) === 0) {
+    } else if (phase === 0) {
         if (Math.floor(progress / frameGap) % 2 === 0) {
             ctx.drawImage(asset.start1, 0, 0);
         } else {
@@ -475,10 +490,12 @@ function draw() {
         
     //start game
     } else if (Math.round(phase) === 1) {
-        //draw player
+        //set player data
         player.grid = `${Math.floor(player.x / 256)},${Math.floor(player.y / 256)}`;
         player.lx = player.x -  (256 * Math.floor(player.x / 256))
         player.ly = player.y - (256 * Math.floor(player.y / 256))
+
+        //set camera pos
         if (player.lx <= camerabound) { //going to the left
             player.xtarget = (player.grid.split(",")[0] * 256) + (player.lx - camerabound)
         }
@@ -491,10 +508,13 @@ function draw() {
         if (player.ly >= 256 - camerabound) { //going down
             player.ytarget = (player.grid.split(",")[1] * 256) + (camerabound - (256 - player.ly))
         }
-        if (progress > cameraBench) {
+        if (player.xshift !== player.xtarget) {
             player.xshift += Math.sign(player.xtarget - player.xshift) * Math.ceil(Math.abs(player.xtarget - player.xshift) / 15)
-            cameraBench = progress + 1 - Math.abs(player.xtarget - player.xshift) / 256
         }
+        if (player.yshift !== player.ytarget) {
+            player.yshift += Math.sign(player.ytarget - player.yshift) * Math.ceil(Math.abs(player.ytarget - player.yshift) / 15)
+        }
+
         //draw stuff (current, horizontal, vertical, diagonal, diagonal)
         torender = []
         if (!torender.includes(player.grid)) {torender.push(player.grid)}
@@ -508,8 +528,6 @@ function draw() {
             for (let i = 0; i < data[grid]["imgs"].length; i++) {
                 if (data[grid]["imgs"][i][3].naturalHeight + data[grid]["imgs"][i][1] - data[grid]["imgs"][i][2] <= player.ly + 8) {
                     ctx.drawImage(data[grid]["imgs"][i][3], data[grid]["imgs"][i][0] + (grid.split(",")[0] * 256) - player.xshift, data[grid]["imgs"][i][1] + (grid.split(",")[1] * 256) - player.yshift)
-                    console.log(data[grid]["imgs"][i][3], data[grid]["imgs"][i][0] + (grid.split(",")[0] * 256) - player.xshift, data[grid]["imgs"][i][1] + (grid.split(",")[1] * 256) - player.yshift)
-
                 } else {
                     tobedrawn.push([data[grid]["imgs"][i][3], data[grid]["imgs"][i][0] + (grid.split(",")[0] * 256) - player.xshift, data[grid]["imgs"][i][1] + (grid.split(",")[1] * 256) - player.yshift])
                 }
@@ -522,8 +540,9 @@ function draw() {
         for (const grid of torender) {
             ctx.drawImage(data[grid]["imgtop"][Math.floor(progress / frameGap) % data[grid]["imgtop"].length], (grid.split(",")[0] * 256) - player.xshift, (grid.split(",")[1] * 256) - player.yshift)
         }
-        //movement
-        if (keyState.Adminwalls) { //draw hitboxes
+
+        //draw hitboxes
+        if (keyState.Adminwalls) {
             ctx.fillStyle = "yellow";
             ctx.fillRect(mousepos[0], mousepos[1], 1, 1)
             ctx.fillRect(player.lx - 4, player.ly + 5, 8, 3)
@@ -535,6 +554,8 @@ function draw() {
             ctx.fillRect(256 - camerabound, 0, camerabound, 256)
             ctx.fillRect(0, 256 - camerabound, 256, camerabound)
         }
+
+        //movement
         if (progress > player.bench) {
             //check for and draw walls
             let allowMovement = [true, true];
@@ -550,6 +571,7 @@ function draw() {
                     allowMovement[1] = false;
                 }
             }
+            //move the player
             if (allowMovement[0]) {
                 player.x += Math.sign(player.dx);
             }
@@ -581,7 +603,7 @@ function draw() {
 
 
 
-
+//animations
     if (animPhase === 1) {
         let t = Math.floor((Date.now()) / (1000 / 60)) - tBench;
         ctx.fillStyle = `#000000${(t * 2).toString(16).padStart(2, '0')}`
